@@ -51,12 +51,16 @@ const finishBody = `{"dns_listen":["192.0.2.10"],"dns_port":5353,` +
 	`"upstreams":["9.9.9.10"],"portal_host":"127.0.0.1","portal_port":8787}`
 
 // finishSetup completes setup over its own API, the way the page does.
-func finishSetup(t *testing.T, base string) {
+func finishSetup(t *testing.T, port func() string) {
 	t.Helper()
 	// Retried, because a shared CI runner can drop the first connection
 	// to a listener that has only just come up.
 	deadline := time.Now().Add(10 * time.Second)
 	for {
+		// Read again at every try: the first address found can be that of
+		// an earlier test's setup server, printed into this test's log
+		// just before that server went away.
+		base := setupURL(t, port)
 		res, err := http.Post(base+"/api/setup/finish?token="+setupTestToken, "application/json", strings.NewReader(finishBody))
 		if err == nil {
 			defer res.Body.Close()
@@ -124,7 +128,7 @@ func TestSetupSubcommandServesThePageAndWritesTheConfig(t *testing.T) {
 		// setup printed.
 		codes <- realMain([]string{"setup", "-config", cfg, "-port", "0"}, nil, io.Discard, &errb)
 	}()
-	finishSetup(t, setupURL(t, portFromLog(logs)))
+	finishSetup(t, portFromLog(logs))
 	select {
 	case code := <-codes:
 		if code != 0 {
@@ -189,7 +193,7 @@ func TestAnInstallWithNoConfigIsSetUpFirstAndThenStartsOnIt(t *testing.T) {
 		}
 		done <- err
 	}()
-	finishSetup(t, setupURL(t, srv.Port))
+	finishSetup(t, srv.Port)
 	select {
 	case err := <-done:
 		if err != nil {
