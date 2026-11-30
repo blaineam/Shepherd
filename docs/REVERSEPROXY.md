@@ -284,6 +284,39 @@ Read this before moving DNS or port 443 over. It is the honest list.
    service, and every Shepherd restart or upgrade interrupts all of them for a moment. Watch the
    certificate's renewal (it starts 30 days before expiry; the Proxy tab warns when fewer days remain).
 
+## Service alerts
+
+With the proxy on and [alarms](ALARMS.md) enabled, Shepherd tells you when something it serves
+breaks. There is nothing to set up.
+
+**Services.** Once a minute Shepherd asks each enabled host's backend for `/`, connecting the way
+the proxy does (the same certificate checking, the public name as `Host`). Any answer counts as up,
+including a sign-in page, `404` or `500`. No answer, or `502`, `503` or `504`, counts as a failure.
+
+| Rule | So that |
+|---|---|
+| Down after 5 failed checks in a row, about five minutes | a restart or an update says nothing |
+| Back after 2 good checks in a row | a service restarting in a loop is one outage |
+| Services that go down in the same check share one alarm | one machine stopping is one message |
+| Only a service that has answered is watched | one that was already down, or was never started, says nothing |
+
+You get `service-down` once per outage and `service-recovered` when services answer again. The
+first is resolved when everything in it is back. Removing a host, switching it off or changing its
+target ends its watch without a recovery message. What is watched is kept in `services.json` in the
+data directory, so a restart neither repeats an alarm nor forgets one.
+
+**Limits.** The check goes from Shepherd to the backend. It does not test your DNS record, or the
+path from a device to the proxy. A backend that answers `/` while the rest of it is broken counts as
+up.
+
+**Certificates.** The proxy's wildcard and the portal's [TLS](TLS.md) certificate are renewed from
+30 days before they expire. If one has under 21 days left, renewal has been failing: you get
+`certificate-expiring` once, once more as critical under 7 days, and it is resolved when a renewed
+certificate is in place. A first certificate that was never issued is not covered; the Proxy screen
+and the log show that.
+
+Switch any of these off, or choose their channels, in the alarm preferences.
+
 ## What is verified, and what is not
 
 **Verified by tests (no real network beyond loopback):** host matching and normalization; routing,

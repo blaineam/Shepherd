@@ -300,6 +300,9 @@ alarm is recorded at medium severity on all channels, so a typo never loses an a
 | `dns-lan-uncovered` (internal/selftest) | medium | all | no |
 | `dns-upstream-degraded` (internal/selftest) | medium | all | no |
 | `network-link-lost` (internal/linkwatch) | high | all | no |
+| `service-down` (cmd/shepherd/services.go) | high | all | no |
+| `service-recovered` (cmd/shepherd/services.go) | high | all | no |
+| `certificate-expiring` (cmd/shepherd/services.go) | high, critical in the last week | all | no |
 | `backend-alarm` (internal/backends/hub) | medium | portal | no |
 | `test` | high | all | no, and it **bypasses** mute rules, quiet hours and learning mode |
 

@@ -72,7 +72,12 @@ const (
 	TypeNewCountry         = "new-destination-country"
 	TypeUploadSpike        = "upload-spike"
 	TypeDecoyTouched       = "decoy-touched"
-	TypeTest               = "test"
+	// What Shepherd itself serves (docs/REVERSEPROXY.md, "Service
+	// alerts"); cmd/shepherd/services.go raises them.
+	TypeServiceDown      = "service-down"
+	TypeServiceRecovered = "service-recovered"
+	TypeCertExpiring     = "certificate-expiring"
+	TypeTest             = "test"
 )
 
 // AlarmType describes a kind of alarm: how it reads, how severe it is by
@@ -150,6 +155,9 @@ func BuiltinTypes() []AlarmType {
 		all(TypeNewCountry, "Device reached a new country", "A single-purpose device's lookup resolved to a country none of its lookups ever had.", SeverityMedium, true, true),
 		all(TypeUploadSpike, "Unusually large upload", "A device uploaded far more in an hour than it ever has.", SeverityHigh, true, false),
 		all(TypeDecoyTouched, "Decoy port touched", "Something connected to a port Shepherd listens on and serves nothing from: a device probing its neighbours.", SeverityHigh, false, false),
+		all(TypeServiceDown, "Service down", "A service Shepherd proxies was answering and has stopped, for several checks in a row. Services that stop together are one alarm.", SeverityHigh, false, false),
+		all(TypeServiceRecovered, "Service back", "A proxied service reported down is answering again.", SeverityHigh, false, false),
+		all(TypeCertExpiring, "Certificate not renewing", "A certificate Shepherd serves is close to expiring, so its renewal has been failing.", SeverityHigh, false, false),
 		func() AlarmType {
 			t := all(TypeTest, "Test notification", "Sent on request to check that notifications arrive.", SeverityHigh, false, false)
 			t.Bypass = true

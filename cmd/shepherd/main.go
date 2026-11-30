@@ -505,6 +505,19 @@ func run(ctx context.Context, cfgPath string, printToken bool, stdout io.Writer)
 		log.Printf("shepherd %s: portal also on https://%s (%s)", version, cfg.TLS.Listen, cfg.TLS.Hostname)
 	}
 
+	// Alerts for what Shepherd serves: the proxied services and its
+	// certificates (services.go).
+	var proxied func() []reverseproxy.Host
+	var certs []servedCert
+	if proxySrv != nil {
+		proxied = proxyHosts.List
+		certs = append(certs, servedCert{cfg.ReverseProxy.Wildcard(), proxySrv.cert})
+	}
+	if tlsMgr != nil {
+		certs = append(certs, servedCert{cfg.TLS.Hostname, tlsMgr})
+	}
+	defer startServiceAlerts(ctx, cfg.DataDir, proxied, certs, deps.Alarms)()
+
 	// The setup page is still open in the owner's browser when this is a
 	// first run: hand it the Shepherd it just configured, so the rest of
 	// the flow (proving DNS filters, the portal token, network-wide

@@ -231,11 +231,15 @@ func TestRunTicksUntilContextCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() { m.Run(ctx, 5*time.Millisecond); close(done) }()
-	time.Sleep(30 * time.Millisecond)
+	// Waited for, not slept for: a loaded machine may need far longer than
+	// two ticks' worth of time to run two ticks.
+	for end := time.Now().Add(5 * time.Second); obt.callCount() < 2 && time.Now().Before(end); {
+		time.Sleep(time.Millisecond)
+	}
 	cancel()
 	select {
 	case <-done:
-	case <-time.After(2 * time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatal("Run did not return after context cancellation")
 	}
 	if obt.callCount() < 2 {

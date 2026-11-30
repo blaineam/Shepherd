@@ -15,6 +15,10 @@ file. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Added
 
+- **Alerts for the services Shepherd proxies** ([docs/REVERSEPROXY.md](docs/REVERSEPROXY.md#service-alerts)).
+  You are told when a service that was answering stops for about five minutes, and when it is back.
+  Services that stop together are one alarm, and one that was already down says nothing. You are also
+  told if a certificate Shepherd serves is not being renewed.
 - **Router API keys** ([docs/API.md](docs/API.md)). A program can now be given a key that opens
   `/api/v1` and nothing else, read-only or read and change, in place of the portal token. Each is
   off until you write its file; Shepherd never makes one.

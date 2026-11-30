@@ -1395,18 +1395,16 @@ func TestTheLoopBrakeStopsARelayCarryingItsOwnOutput(t *testing.T) {
 	if !st.Killed {
 		t.Fatal("the stop must persist, or a restart resumes the loop")
 	}
-	var saidWhy, namedSuspect bool
-	for _, l := range te.logs.all() {
-		if strings.Contains(l, "LOOP BRAKE") {
-			saidWhy = true
+	// Both lines, waited for: steering reads as stopped before the second
+	// is necessarily written.
+	waitFor(t, "the brake to log what it saw and what was relaying", func() bool {
+		var saidWhy, namedSuspect bool
+		for _, l := range te.logs.all() {
+			saidWhy = saidWhy || strings.Contains(l, "LOOP BRAKE")
+			namedSuspect = namedSuspect || strings.Contains(l, "loop brake:") && strings.Contains(l, "had relayed")
 		}
-		if strings.Contains(l, "loop brake:") && strings.Contains(l, "had relayed") {
-			namedSuspect = true
-		}
-	}
-	if !saidWhy || !namedSuspect {
-		t.Fatalf("the brake must log what it saw and what was relaying; got %v", te.logs.all())
-	}
+		return saidWhy && namedSuspect
+	})
 }
 
 // Genuinely busy is not looping. The healthy live run had the interface
