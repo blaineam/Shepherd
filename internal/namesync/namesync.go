@@ -91,6 +91,9 @@ type Options struct {
 	// dropped it. On is right for group membership, where taking a device
 	// out of its group is something a person does on purpose.
 	ClearIsEdit bool
+	// Meaningless, when set, reports a saved value that stands for "none"
+	// and is forgotten when the state is loaded.
+	Meaningless func(string) bool
 	// KickDelay is how long Run waits after a Kick, so a burst of edits
 	// becomes one run (default 3s).
 	KickDelay time.Duration
@@ -236,6 +239,36 @@ func (e *Engine) load() {
 		st.Pending = map[string]map[string]pending{}
 	}
 	e.st = st
+	e.forget()
+}
+
+// forget drops what was saved about any value that means "none", so it is
+// neither written again nor mistaken for somebody's edit.
+func (e *Engine) forget() {
+	if e.o.Meaningless == nil {
+		return
+	}
+	drop := func(mac string) {
+		delete(e.st.Base, mac)
+		for _, m := range e.st.Seen {
+			delete(m, mac)
+		}
+		for _, m := range e.st.Pending {
+			delete(m, mac)
+		}
+	}
+	for mac, v := range e.st.Base {
+		if e.o.Meaningless(v) {
+			drop(mac)
+		}
+	}
+	for _, m := range e.st.Seen {
+		for mac, v := range m {
+			if e.o.Meaningless(v) {
+				delete(m, mac)
+			}
+		}
+	}
 }
 
 // saveLocked writes the state. The caller holds e.mu.

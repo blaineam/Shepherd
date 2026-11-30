@@ -28,6 +28,7 @@ func startGroups(ctx context.Context, reg *devices.Registry, backend *backendMan
 		Logf:        log.Printf,
 		Rank:        groupRank,
 		ClearIsEdit: true,
+		Meaningless: func(v string) bool { return v != "" && routerGroup(v) == "" },
 		// Shepherd first: when both places have a device in a group and
 		// they differ, Shepherd's stays.
 		Sources: func() []namesync.Source {

@@ -28,7 +28,8 @@ file. See [docs/RELEASING.md](docs/RELEASING.md).
 
 - **Group sync kept putting devices back into Quarantine.** A router group called Quarantine or
   Unassigned was read as a real group, while Shepherd's own counts as none, so every sync wrote the
-  same devices again. Both sides now read it as no group.
+  same devices again. Both sides now read it as no group, and a saved record of such a group is
+  forgotten at start.
 - **Dashboard mode raised DNS alarms although Shepherd answered no DNS.** It went on probing the
   upstream resolvers and reporting each one going and coming back. It no longer probes them, and at
   start it resolves the DNS alarms left open from before.
