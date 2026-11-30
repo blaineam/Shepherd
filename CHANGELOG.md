@@ -13,6 +13,26 @@ file. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- **Router API keys** ([docs/API.md](docs/API.md)). A program can now be given a key that opens
+  `/api/v1` and nothing else, read-only or read and change, in place of the portal token. Each is
+  off until you write its file; Shepherd never makes one.
+
+### Changed
+
+- **Alarms from your router or firewall no longer notify by default.** They are still listed in the
+  portal. The router's own app already sends them, so Shepherd was telling you everything twice.
+
+### Fixed
+
+- **Group sync kept putting devices back into Quarantine.** A router group called Quarantine or
+  Unassigned was read as a real group, while Shepherd's own counts as none, so every sync wrote the
+  same devices again. Both sides now read it as no group.
+- **Dashboard mode raised DNS alarms although Shepherd answered no DNS.** It went on probing the
+  upstream resolvers and reporting each one going and coming back. It no longer probes them, and at
+  start it resolves the DNS alarms left open from before.
+
 ## [1.2.1] - 2026-11-22
 
 ### Fixed

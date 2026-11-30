@@ -67,9 +67,11 @@ type Deps struct {
 	Lists  *dnsengine.ListManager
 	// Policy owns the blocking policy: the catalog, custom lists, and the
 	// switches, allow and block rules at network, group and device scope.
-	Policy  *dnsengine.PolicyStore
-	Token   string
-	Version string
+	Policy *dnsengine.PolicyStore
+	Token  string
+	// APIKey and APIReadKey open /api/v1 and nothing else; "" is off.
+	APIKey, APIReadKey string
+	Version            string
 	// GeoBlock owns the per-scope blocked-country lists, an additive check
 	// layered outside Policy (see dnsengine.Engine.CountryBlock). Nil gets a
 	// memory-only store, so the API still works but nothing persists.

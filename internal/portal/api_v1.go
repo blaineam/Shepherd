@@ -78,14 +78,14 @@ func v1Routes() []v1Route {
 func (s *Server) routesV1() {
 	for _, rt := range v1Routes() {
 		rt := rt
-		s.mux.Handle(rt.method+" "+rt.path, s.auth(func(w http.ResponseWriter, r *http.Request) {
+		s.mux.Handle(rt.method+" "+rt.path, s.v1Auth(func(w http.ResponseWriter, r *http.Request) {
 			if !s.v1Can(w, rt.needs) {
 				return
 			}
 			rt.handler(s, w, r)
 		}))
 	}
-	s.mux.Handle("GET /api/v1/openapi.json", s.auth(func(w http.ResponseWriter, r *http.Request) {
+	s.mux.Handle("GET /api/v1/openapi.json", s.v1Auth(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, v1OpenAPI(s.Version))
 	}))
 }

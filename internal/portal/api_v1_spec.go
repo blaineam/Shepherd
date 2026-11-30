@@ -179,7 +179,7 @@ func v1OpenAPI(version string) schema {
 			"title":   "Shepherd router API",
 			"version": version,
 			"description": "One API over whatever router or firewall Shepherd is connected to. The calls are the same for every product; " +
-				"GET /api/v1/router says which of them the connected one can serve. Send the portal token as a bearer token, " +
+				"GET /api/v1/router says which of them the connected one can serve. Send a router API key or the portal token as a bearer token, " +
 				"and the header X-Shepherd: 1 on every call that changes something.",
 			"license": schema{"name": "AGPL-3.0-or-later", "identifier": "AGPL-3.0-or-later"},
 		},
@@ -189,7 +189,7 @@ func v1OpenAPI(version string) schema {
 		"components": schema{
 			"schemas": v1Schemas(),
 			"securitySchemes": schema{"portalToken": schema{"type": "http", "scheme": "bearer",
-				"description": "The portal token (the file portal-token in Shepherd's data directory)."}},
+				"description": "A router API key (the file api-key or api-key-readonly in Shepherd's data directory), which opens this API only, or the portal token."}},
 		},
 	}
 }

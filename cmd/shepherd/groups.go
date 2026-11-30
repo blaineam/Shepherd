@@ -139,6 +139,17 @@ func (r registryGroups) Rename(_ context.Context, e namesync.Entry, name string)
 
 // ---- the connected router or firewall ---------------------------------------
 
+// routerGroup is a router's group name as the sync reads it: "" for one
+// that means "not sorted yet", the same rule notAGroup applies to
+// Shepherd's own.
+func routerGroup(name string) string {
+	n := strings.TrimSpace(name)
+	if strings.EqualFold(n, "quarantine") || notAGroup(devices.Group{Name: n}) {
+		return ""
+	}
+	return name
+}
+
 // backendGroups is the dashboard hub's backend as a place devices are
 // grouped, for a product that has device groups.
 type backendGroups struct {
@@ -187,7 +198,7 @@ func (b *backendGroups) Entries(context.Context) ([]namesync.Entry, error) {
 	out := make([]namesync.Entry, 0, len(snap.Devices))
 	for _, d := range snap.Devices {
 		if d.MAC != "" {
-			out = append(out, namesync.Entry{MAC: d.MAC, Name: d.Group, Handle: d.Ref()})
+			out = append(out, namesync.Entry{MAC: d.MAC, Name: routerGroup(d.Group), Handle: d.Ref()})
 		}
 	}
 	return out, nil

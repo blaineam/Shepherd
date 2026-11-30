@@ -225,3 +225,17 @@ func TestGroupsAreKeptTheSameInShepherdAndOnTheBox(t *testing.T) {
 		t.Fatal("label")
 	}
 }
+
+// A router's own group called Quarantine or Unassigned has to read the way
+// Shepherd's does, as no group. Read as a group, it was copied into
+// Shepherd, offered back as none, and copied again at every sync.
+func TestARouterQuarantineGroupIsNotAGroupToSync(t *testing.T) {
+	for in, want := range map[string]string{
+		"Quarantine": "", " quarantine ": "", "Unassigned": "", "": "",
+		"Smart Home": "Smart Home", "Quarantine Lab": "Quarantine Lab",
+	} {
+		if got := routerGroup(in); got != want {
+			t.Errorf("routerGroup(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

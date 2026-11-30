@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"log"
 	"path/filepath"
 	"sync"
 
@@ -54,7 +55,9 @@ func startAlarms(ctx context.Context, cfg config.Config, pool *dnsengine.Pool, s
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() { defer wg.Done(); rt.Run(rctx) }()
-	wireUpstreamAlarms(eng, pool)
+	if cfg.DNS.On() {
+		wireUpstreamAlarms(eng, pool)
+	}
 	stop = func() {
 		rcancel()
 		wg.Wait()
@@ -81,6 +84,32 @@ func ntfyPublisherFor(sec *secrets.Store) alarms.NtfyPublisher {
 // alarm go out over exactly the same path.
 func ntfyClient(n secrets.Ntfy) *ntfy.Client {
 	return &ntfy.Client{Server: n.Server, Token: n.Token, Username: n.Username, Password: n.Password}
+}
+
+// dnsAlarmTypes are the alarms only a Shepherd that answers DNS can raise,
+// or ever see recover.
+var dnsAlarmTypes = []string{
+	alarms.TypeUpstreamDown, alarms.TypeUpstreamRecovered, alarms.TypeDNSErrorSpike, alarms.TypeBlockedSpike,
+	alarms.TypeDNSListenerDown, alarms.TypeDNSCanaryFailed, alarms.TypeDNSLANUncovered, alarms.TypeDNSUpstreamDegraded,
+	alarms.TypeEncryptedDNSLookup, alarms.TypeDNSBypass, alarms.TypeDNSRandomNames, alarms.TypeDNSTunnel,
+	alarms.TypeDNSBeacon, alarms.TypeNewCountry, alarms.TypeUploadSpike, alarms.TypeNetworkLinkLost,
+}
+
+// retireDNSAlarms resolves what is left open from a time this install
+// answered DNS. In dashboard mode nothing would ever close them. They are
+// resolved, not deleted, so the record stays.
+func retireDNSAlarms(eng *alarms.Engine) {
+	res, err := eng.Resolve(alarms.Selector{Filter: &alarms.Filter{
+		Types:  dnsAlarmTypes,
+		States: []alarms.State{alarms.StateNew, alarms.StateAcknowledged},
+	}})
+	if err != nil {
+		log.Printf("alarms: resolving old DNS alarms: %v", err)
+		return
+	}
+	if res.Changed > 0 {
+		log.Printf("alarms: dashboard mode: resolved %d DNS alarms left from before", res.Changed)
+	}
 }
 
 // wireUpstreamAlarms hooks the pool's health-change callback (see

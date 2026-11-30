@@ -16,18 +16,35 @@ a call that is not there. Point a client generator or an API explorer at it.
 
 ## Calling it
 
-- **Token.** Send the portal token as `Authorization: Bearer <token>`. It is the file `portal-token`
-  in Shepherd's data directory.
+- **Where.** On the portal's address. With Shepherd on the router that is the router's own address,
+  for example `http://192.0.2.1:8787/api/v1`. Plain HTTP shows the key to anything that can watch
+  that traffic, so use the [TLS](TLS.md) name where you have one.
+- **Key.** Send `Authorization: Bearer <key>`. Give another program a **router API key**, which
+  opens `/api/v1` and nothing else in Shepherd. There are two, and each is off until you write its
+  file in Shepherd's data directory (Shepherd never makes one):
+
+  | File | Can |
+  |---|---|
+  | `api-key-readonly` | `GET` calls |
+  | `api-key` | every call |
+
+  ```sh
+  (umask 077; openssl rand -hex 32 > data/api-key-readonly)
+  ```
+
+  A key needs at least 32 characters. Keys are read when Shepherd starts, so restart it after
+  adding, changing or removing one. The portal token (`portal-token`) also works here, but it opens
+  all of Shepherd: keep it for your own use.
 - **Changes.** A call that changes something must also carry the header `X-Shepherd: 1`, like the
   rest of the portal's API, and is refused while **Allow changes** is off on the Router screen.
 - **Devices are identified by MAC address**, in any common form (`02:00:5e:00:00:01`,
   `02005e000001`). Answers use lower-case hexadecimal with no separators.
 
 ```sh
-TOKEN=$(cat data/portal-token)
-curl -H "Authorization: Bearer $TOKEN" http://192.0.2.1:8787/api/v1/router
-curl -H "Authorization: Bearer $TOKEN" http://192.0.2.1:8787/api/v1/devices
-curl -X PATCH -H "Authorization: Bearer $TOKEN" -H "X-Shepherd: 1" \
+KEY=$(cat data/api-key)
+curl -H "Authorization: Bearer $KEY" http://192.0.2.1:8787/api/v1/router
+curl -H "Authorization: Bearer $KEY" http://192.0.2.1:8787/api/v1/devices
+curl -X PATCH -H "Authorization: Bearer $KEY" -H "X-Shepherd: 1" \
      -d '{"name":"Den TV","group":"Smart Home"}' \
      http://192.0.2.1:8787/api/v1/devices/02005e000001
 ```
@@ -81,7 +98,7 @@ Every failure has the same shape, with a stable `code`:
 |---|---|---|
 | `not_connected` | 404 | no router or firewall is connected |
 | `unsupported` | 501 | this product cannot do that |
-| `read_only` | 403 | Allow changes is off |
+| `read_only` | 403 | Allow changes is off, or the key can only read |
 | `invalid` | 400 | the request itself is wrong; the message says how |
 | `not_found` | 404 | no device, rule or alarm by that ID |
 | `rate_limited` | 429 | the product's own service is limiting requests |

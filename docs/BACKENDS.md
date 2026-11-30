@@ -216,7 +216,10 @@ so while they wait. Devices, rules and alarms are read straight away.
   blocked is a blocked entry. Each flow is ingested once, and a restart resumes from the last flow
   seen rather than repeating the last few minutes.
 - **Alarms.** MSP's active alarms are raised as `backend-alarm` alarms, once each. Alarms older
-  than a day when Shepherd first connects are shown but not announced.
+  than a day when Shepherd first connects are shown but not announced. They are listed in the
+  portal and send no notification, because the router's own app already does. To have Shepherd
+  send them too, give `backend-alarm` the `push` or `ntfy` channel in the alarm preferences
+  (`PUT /api/alarms/preferences`; [ALARMS.md](ALARMS.md)).
 - **Devices and rules** are listed on the screen. Devices are matched to Shepherd's by MAC.
 - **Bandwidth** comes from the same flows ([TRAFFIC.md](TRAFFIC.md#firewalla-msp)).
 

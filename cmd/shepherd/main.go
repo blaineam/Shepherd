@@ -160,7 +160,11 @@ func run(ctx context.Context, cfgPath string, printToken bool, stdout io.Writer)
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	go pool.Probe(ctx, time.Duration(cfg.DNS.ProbeIntervalSeconds)*time.Second)
+	// Not in dashboard mode: nothing is forwarded, so a resolver's health
+	// matters to nobody and its comings and goings are only noise.
+	if cfg.DNS.On() {
+		go pool.Probe(ctx, time.Duration(cfg.DNS.ProbeIntervalSeconds)*time.Second)
+	}
 	go listMgr.Run(ctx, 24*time.Hour)
 
 	registry, stopDevices, err := startDevices(ctx, cfg, engine)
@@ -181,7 +185,12 @@ func run(ctx context.Context, cfgPath string, printToken bool, stdout io.Writer)
 	engine.FilterAAAA = aaaa.filter
 	go aaaa.probe.Run(ctx, time.Minute)
 
-	deps := portal.Deps{Engine: engine, Lists: listMgr, Policy: policy, Devices: registry, Upstreams: ups,
+	apiKey, apiReadKey, err := portal.LoadAPIKeys(cfg.DataDir)
+	if err != nil {
+		log.Printf("router API keys: %v", err)
+	}
+
+	deps := portal.Deps{APIKey: apiKey, APIReadKey: apiReadKey, Engine: engine, Lists: listMgr, Policy: policy, Devices: registry, Upstreams: ups,
 		Token: token, Version: version, Settings: prefs, GeoBlock: geoBlock,
 		DataDir: cfg.DataDir, IdleLockMinutes: cfg.Portal.IdleLockMinutes,
 		AAAAConfigMode: cfg.DNS.FilterAAAA, AAAANetwork: aaaa.network, AAAAIPv6Usable: aaaa.ipv6Usable}
@@ -196,6 +205,9 @@ func run(ctx context.Context, cfgPath string, printToken bool, stdout io.Writer)
 		}
 		defer stopAlarms()
 		alarmRouter = router
+		if !cfg.DNS.On() {
+			retireDNSAlarms(alarmEngine)
+		}
 		deps.Alarms = alarmEngine
 		if push != nil { // avoid a non-nil interface over a nil *pushService
 			deps.Push = push
