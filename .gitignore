@@ -11,3 +11,7 @@ shepherd.toml
 /shepherd-*
 coverage.out
 coverage.floor.out
+
+soren-junit.xml
+soren-results.json
+soren-artifacts/
