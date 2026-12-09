@@ -10,8 +10,8 @@
 |---|----------|------|---------|------------|
 | 1 | Low | Open redirect | The optional reverse-proxy `redirect_listen` HTTP port redirected to `https://<any Host header><path>`. It now redirects only the proxy's base domain, names under it and configured hosts, and answers 421 otherwise (cmd/shepherd/reverseproxy.go). Test added. | 00e088b |
 | 2 | Low | AuthN | If a portal `Server` were ever built with an empty token, an empty `Bearer ` header or empty login token would have matched it. Both paths now refuse an empty token (a token is always generated on first run, so this is defence in depth). Test added. | 00e088b |
-| 3 | Low | CI | All GitHub Actions (checkout, setup-go) pinned to commit SHAs. |
-| 4 | Info | Hygiene | `.gitignore` now covers `release.key`, `*.key`, `*.pem`. | 00e088b |
+| 3 | Low | CI | All GitHub Actions (checkout, setup-go) pinned to commit SHAs. | 00e088b |
+| 4 | Info | Hygiene | `.gitignore` now covers `release.key`, `*.key`, `*.pem`. | 134f6e9 |
 
 ## Release signing key (checked as asked)
 - The Ed25519 release private key is **not** in the repository or its history. Checked across all 392 commits on every branch: no `release.key`/key files ever added; no PEM private key blocks other than fabricated test fixtures; and every base64/hex token of key length (3053 candidates) was tested by deriving its public key and comparing against `update.ReleasePublicKeyB64` (no match). `.gitignore` now lists `release.key`, `*.key` and `*.pem`. CI reads the key only from the `SHEPHERD_SIGNING_KEY` secret in `scripts/sign-release` and never writes it to disk.
