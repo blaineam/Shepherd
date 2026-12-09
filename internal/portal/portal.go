@@ -587,7 +587,8 @@ func (s *Server) Handler() http.Handler {
 // merely left open would never go idle. See sessionStore.valid vs touch.
 func (s *Server) authorized(r *http.Request, active bool) bool {
 	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
-		return subtle.ConstantTimeCompare([]byte(h[len("Bearer "):]), []byte(s.Token)) == 1
+		// An unset token must never match an empty bearer value.
+		return s.Token != "" && subtle.ConstantTimeCompare([]byte(h[len("Bearer "):]), []byte(s.Token)) == 1
 	}
 	c, err := r.Cookie(cookieName)
 	if err != nil {
@@ -652,7 +653,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &body) {
 		return
 	}
-	if subtle.ConstantTimeCompare([]byte(strings.TrimSpace(body.Token)), []byte(s.Token)) != 1 {
+	if s.Token == "" || subtle.ConstantTimeCompare([]byte(strings.TrimSpace(body.Token)), []byte(s.Token)) != 1 {
 		s.sleep(400 * time.Millisecond)
 		http.Error(w, "wrong token", http.StatusUnauthorized)
 		return

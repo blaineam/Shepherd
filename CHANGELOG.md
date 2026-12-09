@@ -38,6 +38,16 @@ file. See [docs/RELEASING.md](docs/RELEASING.md).
   upstream resolvers and reporting each one going and coming back. It no longer probes them, and at
   start it resolves the DNS alarms left open from before.
 
+### Security
+
+- **The plain-HTTP redirect no longer echoes any `Host` header.** The optional `redirect_listen`
+  port answered every request with a redirect to `https://` plus whatever `Host` the client sent, which
+  made it an open redirector. It now redirects only the proxy's base domain, names under it and the
+  configured hosts, and answers 421 for anything else.
+- An empty portal token can no longer match an empty `Authorization: Bearer` value or an empty login
+  token (a token is always generated on first run, so this only guards a misconfigured start).
+- GitHub Actions are pinned to commit hashes.
+
 ## [1.2.1] - 2026-11-22
 
 ### Fixed

@@ -120,3 +120,13 @@ func TestTokenIsCreatedOnceWithPrivatePermissions(t *testing.T) {
 		t.Error("token changed between loads")
 	}
 }
+
+// A server whose token was never set must not treat an empty bearer value as valid.
+func TestEmptyTokenNeverAuthorizes(t *testing.T) {
+	s := &Server{}
+	req := httptest.NewRequest(http.MethodGet, "/api/status", nil)
+	req.Header.Set("Authorization", "Bearer ")
+	if s.authorized(req, false) {
+		t.Fatal("empty bearer matched an empty token")
+	}
+}

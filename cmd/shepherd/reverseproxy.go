@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"shepherd/internal/config"
@@ -122,7 +123,18 @@ func startReverseProxy(ctx context.Context, cfg config.Config, store *reversepro
 
 	var redirectSrv *http.Server
 	if redirectLn != nil {
-		redirectSrv = &http.Server{Handler: http.HandlerFunc(redirectToHTTPS), ReadHeaderTimeout: 10 * time.Second}
+		redirectSrv = &http.Server{Handler: redirectToHTTPS(func(host string) bool {
+			host = strings.ToLower(host)
+			if b := rp.BaseDomain(); host == b || reverseproxy.Covers(b, host) {
+				return true
+			}
+			for _, h := range store.List() {
+				if strings.EqualFold(h.Domain, host) {
+					return true
+				}
+			}
+			return false
+		}), ReadHeaderTimeout: 10 * time.Second}
 		go func() {
 			if err := redirectSrv.Serve(redirectLn); err != nil && !errors.Is(err, http.ErrServerClosed) && onFail != nil {
 				onFail(fmt.Errorf("reverseproxy: redirect listener: %w", err))
@@ -149,16 +161,24 @@ func startReverseProxy(ctx context.Context, cfg config.Config, store *reversepro
 // header first so the redirect target is the plain, portless https URL.
 // Permanent, so a browser stops asking for http:// at all; a method other
 // than GET or HEAD gets 308, which keeps the method and body.
-func redirectToHTTPS(w http.ResponseWriter, r *http.Request) {
-	host := r.Host
-	if h, _, err := net.SplitHostPort(host); err == nil {
-		host = h
-	}
-	code := http.StatusMovedPermanently
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		code = http.StatusPermanentRedirect
-	}
-	http.Redirect(w, r, "https://"+host+r.URL.RequestURI(), code)
+func redirectToHTTPS(known func(host string) bool) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := r.Host
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		// Only the names this proxy serves: echoing an arbitrary Host header into a
+		// redirect would make this listener an open redirector.
+		if !known(strings.TrimSuffix(host, ".")) {
+			http.Error(w, "unknown host", http.StatusMisdirectedRequest)
+			return
+		}
+		code := http.StatusMovedPermanently
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			code = http.StatusPermanentRedirect
+		}
+		http.Redirect(w, r, "https://"+host+r.URL.RequestURI(), code)
+	})
 }
 
 // localPrefixes is what a proxy host's "local" allow entry stands for:
