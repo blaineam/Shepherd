@@ -15,3 +15,8 @@ coverage.floor.out
 soren-junit.xml
 soren-results.json
 soren-artifacts/
+
+# Never commit signing keys (docs/UPDATE.md)
+release.key
+*.key
+*.pem
