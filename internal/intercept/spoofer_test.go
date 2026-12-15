@@ -129,11 +129,13 @@ func TestSpooferContextCancelSendsCorrective(t *testing.T) {
 	sp := NewSpoofer(testSpooferConfig(sender, clk))
 
 	ctx, cancel := context.WithCancel(context.Background())
+	// Watch before Run starts: otherwise the first claim can be sent before the
+	// watcher is registered and the wait below times out.
+	ch, stop := sender.Watch()
+	defer stop()
 	done := make(chan struct{})
 	go func() { sp.Run(ctx); close(done) }()
 
-	ch, stop := sender.Watch()
-	defer stop()
 	waitForFrame(t, ch, time.Second) // first claim, so Run has reached its select loop
 
 	cancel()
