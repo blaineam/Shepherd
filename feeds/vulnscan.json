@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T05:46:08Z",
+  "generated_at": "2026-12-23T05:47:27Z",
   "source": "NVD CVE API 2.0 and CISA KEV, built by cmd/vulnfeed: 1938 CVEs considered, 22 exploited-in-the-wild, 221 critical, 336 high",
   "signatures": [
     {
@@ -9635,8 +9635,7 @@
             "cve": "CVE-2026-56153"
           },
           {
-            "gte": "2.4.0",
-            "lt": "2.4.69",
+            "eq": "2.4.68",
             "cve": "CVE-2026-56449"
           },
           {
@@ -10540,7 +10539,7 @@
           },
           {
             "gte": "8.6",
-            "lte": "9.8",
+            "lt": "9.8",
             "cve": "CVE-2024-6387"
           },
           {
@@ -10553,10 +10552,6 @@
           },
           {
             "eq": "8.5",
-            "cve": "CVE-2024-6387"
-          },
-          {
-            "eq": "8.6",
             "cve": "CVE-2024-6387"
           },
           {
