@@ -79,5 +79,5 @@ jobs:
             --title "Beta ${{ steps.v.outputs.version }}" --notes-file notes.md
           gh release list --limit 200 --json tagName,isPrerelease \
             --jq '.[] | select(.isPrerelease) | .tagName' \
-            | grep -vx "$tag" \
+            | grep -E -- '-beta\.[0-9]+$' | grep -vx "$tag" \
             | while read -r old; do gh release delete "$old" --cleanup-tag --yes; done

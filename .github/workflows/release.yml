@@ -1,10 +1,12 @@
-# Pushing a tag vX.Y.Z (no suffix) publishes a stable release, with notes taken
-# from CHANGELOG.md, and removes any remaining beta.
+# The tag decides who gets a version, by the rule every app shares (blaineam/ark, release/):
+#   vX.Y.Z       a stable release for everyone, with notes taken from CHANGELOG.md; removes any remaining beta or candidate.
+#   vX.Y.Z-rc.N  a pre-release for the beta channel only. The stable release stays "latest" and nothing is removed.
 name: Release
 on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
 permissions:
   contents: write
 jobs:
@@ -14,13 +16,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+      - name: The planned version
+        id: project
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+      # Also refuses a tag that is for another version than VERSION.
+      - id: channel
+        uses: blaineam/ark/release@2928728f403962702b1f021f1ba82784c17119c5 # release-tags
+        with:
+          version: ${{ steps.project.outputs.version }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - name: Tag, VERSION and CHANGELOG must agree
+      - name: A stable release needs its CHANGELOG section
+        if: steps.channel.outputs.production == 'true'
         run: |
           version="${GITHUB_REF_NAME#v}"
-          test "$version" = "$(tr -d '[:space:]' < VERSION)" || { echo "tag $GITHUB_REF_NAME does not match VERSION"; exit 1; }
           test -n "$(scripts/release-notes "$version")" || { echo "CHANGELOG.md has no section for $version"; exit 1; }
       - name: Tests and coverage floor
         run: scripts/coverage
@@ -30,7 +40,23 @@ jobs:
         env:
           SHEPHERD_SIGNING_KEY: ${{ secrets.SHEPHERD_SIGNING_KEY }}
         run: scripts/sign-release
+      - name: Publish a candidate to testers
+        if: steps.channel.outputs.testers == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE: ${{ steps.channel.outputs.core }}
+        run: |
+          {
+            echo "Release candidate for $CORE. Offered on the beta channel only."
+            echo
+            # The section may already carry its version, or still be Unreleased.
+            notes=$(scripts/release-notes "$CORE"); [ -n "$notes" ] || notes=$(scripts/release-notes Unreleased)
+            printf '%s\n' "$notes" | head -c 118000
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --prerelease --latest=false --verify-tag \
+            --title "Shepherd ${GITHUB_REF_NAME#v}" --notes-file notes.md
       - name: Publish and remove betas
+        if: steps.channel.outputs.production == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

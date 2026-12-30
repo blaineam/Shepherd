@@ -1,0 +1,19 @@
+# Where each release tag of this repository may go. The rule: a plain tag is for everyone, an rc is for testers only.
+# .github/workflows/release-rule.yml plays both kinds against the real workflows and fails when a tester tag reaches
+# anything marked "everyone", when a plain tag misses one, or when something is sent to a place not listed here.
+repository: blaineam/Shepherd
+version: { file: VERSION, match: '^(\d+\.\d+\.\d+)' }
+files:
+  "release/release": [dist/SHA256SUMS]
+build_steps:
+  - "release/release: A stable release needs its CHANGELOG section"   # the next version has none until it is released
+  - "release/release: Tests and coverage floor"
+  - "release/release: Build"
+  - "release/release: Sign the checksums*"
+answers: { releases: v0.0.0-beta.1 }
+tags:
+  - prefix: v
+    destinations:
+      - { name: GitHub pre-release, who: testers, match: '^gh release create .*--prerelease --latest=false' }
+      - { name: GitHub release, who: everyone, match: '^gh release create .*--latest ' }
+      - { name: older betas removed, who: everyone, match: '^gh release delete ' }
