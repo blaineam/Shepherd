@@ -1,0 +1,12 @@
+{
+  "versions": [{ "file": "VERSION", "match": "^(\\d+\\.\\d+\\.\\d+)" }],
+  "workflows": ["release.yml"],
+  "stages": {
+    "lint": [{ "workflow": "ci.yml", "jobs": "test", "always": true }],
+    "build": [{ "workflow": "ci.yml", "jobs": "build", "always": true }],
+    "unit": [{ "workflow": "ci.yml", "jobs": "test", "always": true }],
+    "qa": [{ "workflow": "ci.yml", "jobs": "test", "always": true }],
+    "e2e": [{ "workflow": "ci.yml", "jobs": "test", "always": true }],
+    "cross-device": "One program on a router."
+  }
+}

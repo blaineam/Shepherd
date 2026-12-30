@@ -7,23 +7,37 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+  workflow_dispatch: {}   # cut-release starts it at the tag
 permissions:
   contents: write
 jobs:
-  release:
+  # The tag decides who gets a version, and it waits until every stage passed in full on its commit (.release.json).
+  stages:
+    name: Who gets this version
     runs-on: ubuntu-latest
+    permissions: { contents: read, actions: write }   # reads the test runs of the tagged commit, and starts the ones it lacks
+    steps:
+      - uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+        with:
+          prefix: v
+
+  release:
+    needs: stages
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      production: ${{ steps.channel.outputs.production }}
+      core: ${{ steps.channel.outputs.core }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - name: The planned version
-        id: project
-        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
-      # Also refuses a tag that is for another version than VERSION.
+      # The tag has the last word on the number: it goes into VERSION for this build.
+      - uses: blaineam/ark/release/stamp@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
       - id: channel
-        uses: blaineam/ark/release@2928728f403962702b1f021f1ba82784c17119c5 # release-tags
+        uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
         with:
-          version: ${{ steps.project.outputs.version }}
+          stages: 'false'   # the stages job waited for them
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
@@ -73,3 +87,19 @@ jobs:
           gh release list --limit 200 --json tagName,isPrerelease \
             --jq '.[] | select(.isPrerelease) | .tagName' \
             | while read -r old; do gh release delete "$old" --cleanup-tag --yes; done
+
+  # After a plain release main moves on to the next version by itself. GitHub starts nothing for this push.
+  next-version:
+    name: Move main to the next version
+    needs: [release]
+    if: needs.release.outputs.production == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: blaineam/ark/release/next@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+        with:
+          version: ${{ needs.release.outputs.core }}
+          production: ${{ needs.release.outputs.production }}
+          prefix: v

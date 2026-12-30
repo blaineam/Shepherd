@@ -14,6 +14,7 @@ answers: { releases: v0.0.0-beta.1 }
 tags:
   - prefix: v
     destinations:
+      - { name: next version on main, who: everyone, match: '^git -C \S+/main .*push -q origin HEAD:main' }
       - { name: GitHub pre-release, who: testers, match: '^gh release create .*--prerelease --latest=false' }
       - { name: GitHub release, who: everyone, match: '^gh release create .*--latest ' }
       - { name: older betas removed, who: everyone, match: '^gh release delete ' }
