@@ -1,9 +1,18 @@
-# Contributing to Shepherd
+# Come and help
 
-Shepherd is built in public, for networks that belong to real people. Two rules shape
-everything: **tests come first**, and **a real network's details never reach the repository**.
+Thanks for looking under the wool. Bug reports, ideas, better docs and code are all welcome, and you don't
+need to be an expert.
 
-By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+**Found a bug or have an idea?** [Open an issue](https://github.com/blaineam/Shepherd/issues). Say what you
+did, what you expected and what happened instead, and leave your own network's details out of it.
+
+**Found a security problem?** Please don't open an issue. Use **Report a vulnerability** on the repository's
+**Security** tab, so it can be fixed before it's public.
+
+**Want to change the code?** The rest of this page is for you. Shepherd is built in public, for networks that
+belong to real people. Two rules shape everything: **tests come first**, and **a real network's details never reach the repository**.
+
+Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). The short version: be kind.
 
 ## Set up
 
@@ -13,7 +22,7 @@ make hooks     # installs the pre-commit leak guard and docs check
 make check     # everything CI runs: format, vet, tests with -race, coverage floor, leak guard
 ```
 
-You need Go 1.24 or newer. Nothing else: no CGO, no Docker.
+You need Go 1.26 or newer. Nothing else: no CGO, no Docker.
 
 ## Test-driven development
 
@@ -50,7 +59,10 @@ beta; stable releases are tagged `vX.Y.Z`. See [docs/RELEASING.md](docs/RELEASIN
 
 Keep changes small and focused. Sign off your commits (`git commit -s`) to certify the
 [Developer Certificate of Origin](https://developercertificate.org/). Contributions are licensed
-under AGPL-3.0-or-later. Maintainers may later ask for a contributor license agreement if the project
-ever needs to dual-license.
+under AGPL-3.0-or-later. Outside contributions also need the [contributor agreement](CLA.md), so the project can
+be offered under other terms as well if it ever has to be. Tick its box in your pull request.
+
+If any part comes from someone else, say so, and say under which license. The name, icon and artwork are not
+licensed: see [TRADEMARKS.md](TRADEMARKS.md).
 
 Security issues go through [SECURITY.md](SECURITY.md), not public issues.
