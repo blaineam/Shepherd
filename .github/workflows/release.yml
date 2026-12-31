@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, actions: write }   # reads the test runs of the tagged commit, and starts the ones it lacks
     steps:
-      - uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+      - uses: blaineam/ark/release@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
         with:
           prefix: v
 
@@ -33,9 +33,9 @@ jobs:
         with:
           fetch-depth: 0
       # The tag has the last word on the number: it goes into VERSION for this build.
-      - uses: blaineam/ark/release/stamp@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+      - uses: blaineam/ark/release/stamp@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
       - id: channel
-        uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+        uses: blaineam/ark/release@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
         with:
           stages: 'false'   # the stages job waited for them
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -98,7 +98,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: blaineam/ark/release/next@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+      - uses: blaineam/ark/release/next@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
         with:
           version: ${{ needs.release.outputs.core }}
           production: ${{ needs.release.outputs.production }}
