@@ -25,6 +25,7 @@ file. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Changed
 
+- **Privacy page** ([docs/PRIVACY.md](docs/PRIVACY.md)): every connection Shepherd makes, and how to turn it off.
 - **Alarms from your router or firewall no longer notify by default.** They are still listed in the
   portal. The router's own app already sends them, so Shepherd was telling you everything twice.
 

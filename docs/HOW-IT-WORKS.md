@@ -109,8 +109,9 @@ flowchart LR
 
 ## Principles
 
-- **Private by design.** No telemetry. No accounts. Query history lives in memory. The only outbound
-  connections are your DNS upstreams and blocklist downloads.
+- **Private by design.** No telemetry. No accounts. Query history lives in memory. Besides asking your DNS
+  upstreams, Shepherd downloads its lists and map data, checks for updates and looks up your home's public address.
+  [PRIVACY.md](PRIVACY.md) lists every connection and how to turn it off.
 - **Never breaks your smart home.** IPv6, Thread, Matter and mDNS are protected by rules in the code, not by luck.
 - **Free and keyless.** No paid APIs. Every data source works without an account.
 - **Self-maintaining.** Lists, upstreams and storage look after themselves, with guardrails and rollback.
