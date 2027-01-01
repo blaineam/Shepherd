@@ -11,6 +11,9 @@ Shepherd is AGPL-3.0-or-later. It includes or uses the following, under their ow
 | [BurntSushi/toml](https://github.com/BurntSushi/toml) | configuration | MIT |
 | [insomniacslk/dhcp](https://github.com/insomniacslk/dhcp) | the DHCPv4 wire format for DHCP mode ([DHCP.md](DHCP.md)); only its `dhcpv4` encoder, decoder and option accessors, never its server loop | BSD-3-Clause |
 | [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | Argon2id key derivation | BSD-3-Clause |
+| [cilium/ebpf](https://github.com/cilium/ebpf) | loading and talking to the eBPF programs | MIT |
+| what insomniacslk/dhcp pulls in: [pierrec/lz4](https://github.com/pierrec/lz4), [u-root/uio](https://github.com/u-root/uio), [josharian/native](https://github.com/josharian/native) | byte buffers, byte order and compression helpers | BSD-3-Clause (lz4, uio), MIT (native) |
+| [go4.org/netipx](https://pkg.go.dev/go4.org/netipx) | IP ranges and sets | BSD-3-Clause |
 | [oschwald/maxminddb-golang](https://github.com/oschwald/maxminddb-golang) | reading the GeoIP database | ISC |
 | [maxmind/mmdbwriter](https://github.com/maxmind/mmdbwriter) | building small GeoIP databases for tests only | Apache-2.0 |
 | [golang.org/x/net](https://pkg.go.dev/golang.org/x/net), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | multicast sockets for the passive mDNS listener | BSD-3-Clause |
